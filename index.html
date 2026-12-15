@@ -162,6 +162,9 @@
   .sites strong { display: block; color: var(--white); font-size: 1.05rem; }
   .sites span { color: var(--blue-bright); font-size: .9rem; }
   .sub + .work { margin-top: 18px; }
+  .work div { border-bottom: 1px solid var(--line); }
+  .work div:nth-child(2n) { border-right: 0; }
+  .work div:nth-last-child(-n+2) { border-bottom: 0; }
   .work { grid-template-columns: repeat(2, 1fr); }
 
   /* Scroll progress, active link, rotating line, mobile menu */
@@ -173,6 +176,24 @@
   .menu { display: none; background: none; border: 1px solid var(--line); color: var(--white); width: 42px; height: 42px; border-radius: 4px; cursor: pointer; align-items: center; justify-content: center; }
   header.open { background: #000; border-bottom-color: var(--line); }
 
+  /* Videos */
+  .videos { margin-top: 48px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .vcard h3 { margin-top: 14px; font-size: 1rem; color: var(--white); font-weight: 600; }
+  .frame { position: relative; aspect-ratio: 16 / 9; background: #05080f; border: 1px solid var(--line); overflow: hidden; }
+  .frame iframe, .frame video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+  .play { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; cursor: pointer; color: var(--white); font: inherit;
+    background: radial-gradient(90% 140% at 100% 100%, rgba(31,107,255,.3), transparent 65%), #05080f center / cover no-repeat;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .play i { width: 64px; height: 64px; border-radius: 50%; background: var(--blue); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 28px rgba(31,107,255,.5); transition: background .2s, transform .2s; }
+  .play:hover i { background: var(--blue-bright); transform: scale(1.06); }
+  .play svg { width: 24px; height: 24px; fill: var(--white); margin-left: 3px; }
+  .play span { font-size: .85rem; color: var(--muted); }
+
+  .vcard.extra { display: none; }
+  .videos.all .vcard.extra { display: block; }
+  .vlink { display: inline-block; margin-top: 6px; color: var(--blue-bright); font-size: .9rem; }
+  .vlink:hover { color: var(--white); }
+  .more { margin-top: 32px; }
   /* Header turns solid after scrolling */
   header { transition: background .25s, border-color .25s; border-bottom: 1px solid transparent; }
   header.solid { background: rgba(0,0,0,.92); border-bottom-color: var(--line); backdrop-filter: blur(8px); }
@@ -205,12 +226,13 @@
     nav.open { display: flex; }
     nav a { padding: 16px 24px; border-top: 1px solid var(--line); opacity: 1; }
     .row { grid-template-columns: 1fr; }
-    .work, .steps, .sites { grid-template-columns: 1fr; }
+    .work, .steps, .sites, .videos { grid-template-columns: 1fr; }
     .sites a { border-right: 0 !important; border-bottom: 1px solid var(--line) !important; }
     .sites a:last-child { border-bottom: 0 !important; }
     .feature { padding: 32px 24px; }
     .work div { border-right: 0; border-bottom: 1px solid var(--line); }
     .work div:last-child { border-bottom: 0; }
+    .work div:nth-last-child(2) { border-bottom: 1px solid var(--line); }
     section { padding: 72px 0; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -347,6 +369,14 @@
       <h3 class="sub">More network projects</h3>
       <div class="work">
         <div>
+          <h3>Bishop's House, Diocese of Gweru</h3>
+          <p>Network and Wi-Fi setup with a Starlink installation for the Catholic Diocese of Gweru.</p>
+        </div>
+        <div>
+          <h3>Education Secretary's and Youth offices</h3>
+          <p>Starlink installation for the Diocese of Gweru Education Secretary's office and the Youth Office.</p>
+        </div>
+        <div>
           <h3>Double-storey buildings</h3>
           <p>Cabling and Wi-Fi planned so the signal reaches every room on both floors.</p>
         </div>
@@ -355,6 +385,14 @@
           <p>Reliable Wi-Fi for the whole house, from Starlink or fibre to every room.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section id="videos" hidden>
+    <div class="wrap">
+      <h2>See our work in action.</h2>
+      <p class="intro">Short clips from real installations and projects.</p>
+      <div class="videos" id="videoGrid"></div>
     </div>
   </section>
 
@@ -451,6 +489,86 @@
       setTimeout(function () { wi = (wi + 1) % words.length; rot.textContent = words[wi]; rot.classList.remove('out'); }, 350);
     }, 3200);
   }
+
+  /* ---------- VIDEOS: add your clips here ----------
+     type "youtube":  id is the part after v= in the YouTube link
+     type "file":     src is a short .mp4 in a "videos" folder, poster is an optional .jpg
+     type "facebook": url is the full link to the Facebook video
+     Leave the list empty and the Videos section stays hidden.        */
+  var VIDEOS = [
+    { type: 'facebook', url: 'https://www.facebook.com/share/r/1AEQ7tZemM/' },
+    { type: 'facebook', url: 'https://www.facebook.com/share/v/19qodNZXkk/' },
+    { type: 'facebook', url: 'https://www.facebook.com/share/r/1CPNievs95/' },
+    { type: 'facebook', url: 'https://www.facebook.com/share/v/1JSqhKCT3k/' },
+    { type: 'facebook', url: 'https://www.facebook.com/share/r/1JN3fPupbU/' },
+    { type: 'facebook', url: 'https://www.facebook.com/share/v/1AStsi17a3/' },
+    { type: 'facebook', url: 'https://www.facebook.com/share/r/1CyEXUdvPs/' },
+    { type: 'facebook', url: 'https://www.facebook.com/share/v/1AAxVRR2rj/' },
+    { type: 'facebook', url: 'https://www.facebook.com/share/r/1Cft9q7Tob/' },
+    { type: 'facebook', url: 'https://www.facebook.com/share/r/19k1964oHx/' },
+    { type: 'facebook', url: 'https://www.facebook.com/share/r/1EXVxzZ421/' }
+    // Add a title to any clip like this:  { type: 'facebook', url: '...', title: 'Starlink installation, Bishop\'s House' }
+    // YouTube:  { type: 'youtube', id: 'VIDEO_ID', title: '...' }
+    // Own file:  { type: 'file', src: 'videos/clip.mp4', poster: 'videos/clip.jpg', title: '...' }
+  ];
+
+  (function () {
+    var grid = document.getElementById('videoGrid'), section = document.getElementById('videos');
+    if (!VIDEOS.length) return;
+    var ICON = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i>';
+
+    function loadFrame(frame, src) {
+      var f = document.createElement('iframe');
+      f.src = src; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      f.title = 'Video'; frame.innerHTML = ''; frame.appendChild(f);
+    }
+
+    VIDEOS.forEach(function (v) {
+      var card = document.createElement('div'); card.className = 'vcard';
+      var frame = document.createElement('div'); frame.className = 'frame';
+
+      if (v.type === 'file') {
+        var vid = document.createElement('video');
+        vid.controls = true; vid.preload = 'metadata'; vid.setAttribute('playsinline', '');
+        if (v.poster) vid.poster = v.poster;
+        vid.src = v.src; frame.appendChild(vid);
+      } else {
+        var btn = document.createElement('button'); btn.className = 'play'; btn.type = 'button';
+        btn.setAttribute('aria-label', 'Play video: ' + (v.title || ''));
+        if (v.type === 'youtube') {
+          btn.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg)';
+          btn.innerHTML = ICON;
+          btn.addEventListener('click', function () {
+            loadFrame(frame, 'https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&rel=0');
+          });
+        } else {
+          btn.innerHTML = ICON + '<span>Play video</span>';
+          btn.addEventListener('click', function () {
+            loadFrame(frame, 'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=true&href=' + encodeURIComponent(v.url));
+          });
+        }
+        frame.appendChild(btn);
+      }
+
+      card.appendChild(frame);
+      if (v.title) { var h = document.createElement('h3'); h.textContent = v.title; card.appendChild(h); }
+      if (v.type === 'facebook') {
+        var a = document.createElement('a'); a.className = 'vlink'; a.href = v.url; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = 'Watch on Facebook'; card.appendChild(a);
+      }
+      grid.appendChild(card);
+    });
+    var cards = grid.children, SHOW = 4;
+    if (cards.length > SHOW) {
+      for (var i = SHOW; i < cards.length; i++) cards[i].classList.add('extra');
+      var more = document.createElement('button');
+      more.type = 'button'; more.className = 'btn btn-line more';
+      more.textContent = 'Show all ' + cards.length + ' videos';
+      more.addEventListener('click', function () { grid.classList.add('all'); more.remove(); });
+      grid.parentNode.appendChild(more);
+    }
+    section.hidden = false;
+  })();
 
   document.getElementById('year').textContent = new Date().getFullYear();
   document.getElementById('quoteForm').addEventListener('submit', function (e) {
