@@ -525,64 +525,88 @@
     if (!VIDEOS.length) return;
     var ICON = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i>';
 
-    function loadFrame(frame, src) {
+    /* Autoplay only when it is kind to the visitor: not on Data Saver, not on slow
+       connections, and not for people who asked their device to reduce motion. */
+    var conn = navigator.connection || {};
+    var canAuto = !conn.saveData && (!conn.effectiveType || conn.effectiveType === '4g') &&
+                  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function frameEl(src) {
       var f = document.createElement('iframe');
-      f.src = src; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
-      f.title = 'Video'; frame.innerHTML = ''; frame.appendChild(f);
+      f.src = src; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true; f.title = 'Video'; return f;
+    }
+    function poster(v, onClick) {
+      var b = document.createElement('button'); b.className = 'play'; b.type = 'button';
+      b.setAttribute('aria-label', 'Play video: ' + (v.title || ''));
+      if (v.type === 'youtube') b.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg)';
+      b.innerHTML = ICON + (v.type === 'youtube' ? '' : '<span>Play video</span>');
+      b.addEventListener('click', onClick); return b;
     }
 
     VIDEOS.forEach(function (v) {
       var card = document.createElement('div'); card.className = 'vcard' + (v.wide ? ' wide' : '');
       var frame = document.createElement('div'); frame.className = 'frame';
+      var ctl = { auto: false, on: false, start: function () {}, stop: function () {} };
 
       if (v.type === 'file') {
         var vid = document.createElement('video');
-        vid.controls = true; vid.preload = 'metadata'; vid.setAttribute('playsinline', '');
+        vid.controls = true; vid.muted = true; vid.loop = true; vid.preload = 'metadata'; vid.setAttribute('playsinline', '');
         if (v.poster) vid.poster = v.poster;
         vid.src = v.src; frame.appendChild(vid);
+        ctl.auto = true;
+        ctl.start = function () { var p = vid.play(); if (p && p.catch) p.catch(function () {}); ctl.on = true; };
+        ctl.stop = function () { vid.pause(); ctl.on = false; };
+      } else if (v.type === 'youtube' || (v.type === 'facebook' && v.embed)) {
+        if (v.type === 'facebook' && !v.wide) frame.classList.add('portrait');
+        var src = v.type === 'youtube'
+          ? 'https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&mute=1&rel=0&playsinline=1'
+          : 'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=true&href=' + encodeURIComponent(v.url);
+        var showPoster = function () { frame.innerHTML = ''; frame.appendChild(poster(v, function () { ctl.start(); })); ctl.on = false; };
+        ctl.auto = true;
+        ctl.start = function () { frame.innerHTML = ''; frame.appendChild(frameEl(src)); ctl.on = true; };
+        ctl.stop = showPoster;
+        showPoster();
       } else {
-        var btn = document.createElement('button'); btn.className = 'play'; btn.type = 'button';
-        btn.setAttribute('aria-label', 'Play video: ' + (v.title || ''));
-        if (v.type === 'youtube') {
-          btn.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg)';
-          btn.innerHTML = ICON;
-          btn.addEventListener('click', function () {
-            loadFrame(frame, 'https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&rel=0');
-          });
-        } else if (v.embed) {
-          if (!v.wide) frame.classList.add('portrait');
-          btn.innerHTML = ICON + '<span>Play video</span>';
-          btn.addEventListener('click', function () {
-            loadFrame(frame, 'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=true&href=' + encodeURIComponent(v.url));
-          });
-        } else {
-          /* Default for Facebook: open the video on Facebook (always works) */
-          btn = document.createElement('a'); btn.className = 'play';
-          btn.href = v.url; btn.target = '_blank'; btn.rel = 'noopener';
-          btn.setAttribute('aria-label', 'Watch on Facebook: ' + (v.title || 'project video'));
-          btn.innerHTML = ICON + '<span>Watch on Facebook</span>';
-        }
-        frame.appendChild(btn);
+        /* Facebook link-out: opens on Facebook */
+        var a = document.createElement('a'); a.className = 'play'; a.href = v.url; a.target = '_blank'; a.rel = 'noopener';
+        a.setAttribute('aria-label', 'Watch on Facebook: ' + (v.title || 'project video'));
+        a.innerHTML = ICON + '<span>Watch on Facebook</span>'; frame.appendChild(a);
       }
 
       card.appendChild(frame);
       if (v.title) { var h = document.createElement('h3'); h.textContent = v.title; card.appendChild(h); }
       if (v.type === 'facebook' && v.embed) {
-        var a = document.createElement('a'); a.className = 'vlink'; a.href = v.url; a.target = '_blank'; a.rel = 'noopener';
-        a.textContent = 'Watch on Facebook'; card.appendChild(a);
+        var l = document.createElement('a'); l.className = 'vlink'; l.href = v.url; l.target = '_blank'; l.rel = 'noopener';
+        l.textContent = 'Watch on Facebook'; card.appendChild(l);
       }
-      grid.appendChild(card);
+      card._ctl = ctl; grid.appendChild(card);
     });
+
     var cards = grid.children, SHOW = 6;
     if (cards.length > SHOW) {
       for (var i = SHOW; i < cards.length; i++) cards[i].classList.add('extra');
       var more = document.createElement('button');
       more.type = 'button'; more.className = 'btn btn-line more';
       more.textContent = 'Show all ' + cards.length + ' videos';
-      more.addEventListener('click', function () { grid.classList.add('all'); more.remove(); });
+      more.addEventListener('click', function () { grid.classList.add('all'); more.remove(); watch(); });
       grid.parentNode.appendChild(more);
     }
     section.hidden = false;
+
+    /* Start a video when it scrolls into view, stop it when it leaves */
+    var io = null;
+    function watch() {
+      if (!canAuto || !('IntersectionObserver' in window)) return;
+      if (!io) io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var c = e.target._ctl; if (!c || !c.auto) return;
+          if (e.isIntersecting) { if (!c.on) c.start(); } else if (c.on) { c.stop(); }
+        });
+      }, { threshold: 0.35 });
+      Array.prototype.forEach.call(grid.children, function (el) { io.observe(el); });
+    }
+    watch();
   })();
 
   document.getElementById('year').textContent = new Date().getFullYear();
