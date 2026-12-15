@@ -177,14 +177,17 @@
   header.open { background: #000; border-bottom-color: var(--line); }
 
   /* Videos */
-  .videos { margin-top: 48px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .videos { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-flow: dense; gap: 28px 24px; }
+  .vcard.wide { grid-column: span 2; }
   .vcard h3 { margin-top: 14px; font-size: 1rem; color: var(--white); font-weight: 600; }
   .frame { position: relative; aspect-ratio: 16 / 9; background: #05080f; border: 1px solid var(--line); overflow: hidden; }
   .frame iframe, .frame video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+  .frame.portrait { aspect-ratio: 9 / 16; max-width: 320px; margin-inline: auto; }
   .play { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; cursor: pointer; color: var(--white); font: inherit;
     background: radial-gradient(90% 140% at 100% 100%, rgba(31,107,255,.3), transparent 65%), #05080f center / cover no-repeat;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
   .play i { width: 64px; height: 64px; border-radius: 50%; background: var(--blue); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 28px rgba(31,107,255,.5); transition: background .2s, transform .2s; }
+  a.play { text-decoration: none; }
   .play:hover i { background: var(--blue-bright); transform: scale(1.06); }
   .play svg { width: 24px; height: 24px; fill: var(--white); margin-left: 3px; }
   .play span { font-size: .85rem; color: var(--muted); }
@@ -227,6 +230,7 @@
     nav a { padding: 16px 24px; border-top: 1px solid var(--line); opacity: 1; }
     .row { grid-template-columns: 1fr; }
     .work, .steps, .sites, .videos { grid-template-columns: 1fr; }
+    .vcard.wide { grid-column: auto; }
     .sites a { border-right: 0 !important; border-bottom: 1px solid var(--line) !important; }
     .sites a:last-child { border-bottom: 0 !important; }
     .feature { padding: 32px 24px; }
@@ -493,23 +497,27 @@
   /* ---------- VIDEOS: add your clips here ----------
      type "youtube":  id is the part after v= in the YouTube link
      type "file":     src is a short .mp4 in a "videos" folder, poster is an optional .jpg
-     type "facebook": url is the full link to the Facebook video
+     type "facebook": url is the link to the Facebook video. It opens on Facebook.
+                      Add  embed: true  only if you use the full video address and want it to play on this page.
      Leave the list empty and the Videos section stays hidden.        */
   var VIDEOS = [
-    { type: 'facebook', url: 'https://www.facebook.com/share/r/1AEQ7tZemM/' },
-    { type: 'facebook', url: 'https://www.facebook.com/share/v/19qodNZXkk/' },
-    { type: 'facebook', url: 'https://www.facebook.com/share/r/1CPNievs95/' },
-    { type: 'facebook', url: 'https://www.facebook.com/share/v/1JSqhKCT3k/' },
-    { type: 'facebook', url: 'https://www.facebook.com/share/r/1JN3fPupbU/' },
-    { type: 'facebook', url: 'https://www.facebook.com/share/v/1AStsi17a3/' },
-    { type: 'facebook', url: 'https://www.facebook.com/share/r/1CyEXUdvPs/' },
-    { type: 'facebook', url: 'https://www.facebook.com/share/v/1AAxVRR2rj/' },
-    { type: 'facebook', url: 'https://www.facebook.com/share/r/1Cft9q7Tob/' },
-    { type: 'facebook', url: 'https://www.facebook.com/share/r/19k1964oHx/' },
-    { type: 'facebook', url: 'https://www.facebook.com/share/r/1EXVxzZ421/' }
-    // Add a title to any clip like this:  { type: 'facebook', url: '...', title: 'Starlink installation, Bishop\'s House' }
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/2416214088827987/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/3149644815423909/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/885785544491027/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/1368427464994891/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/1231546302187182/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/761294726332260/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/1279031640666039/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/61563141710311/videos/2310957772690706/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/61563141710311/videos/1757640335638333/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/61563141710311/videos/577195291795049/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/61563141710311/videos/1706691156595464/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/61563141710311/videos/668189799497961/' },
+    { type: 'facebook', embed: true, wide: true, url: 'https://www.facebook.com/reel/1947473075815985/' }
+    // Add a title to any clip:  { type: 'facebook', embed: true, url: '...', title: 'Starlink installation, Bishop\'s House' }
     // YouTube:  { type: 'youtube', id: 'VIDEO_ID', title: '...' }
     // Own file:  { type: 'file', src: 'videos/clip.mp4', poster: 'videos/clip.jpg', title: '...' }
+    // Add  wide: true  for a landscape (horizontal) Facebook video.
   ];
 
   (function () {
@@ -524,7 +532,7 @@
     }
 
     VIDEOS.forEach(function (v) {
-      var card = document.createElement('div'); card.className = 'vcard';
+      var card = document.createElement('div'); card.className = 'vcard' + (v.wide ? ' wide' : '');
       var frame = document.createElement('div'); frame.className = 'frame';
 
       if (v.type === 'file') {
@@ -541,24 +549,31 @@
           btn.addEventListener('click', function () {
             loadFrame(frame, 'https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&rel=0');
           });
-        } else {
+        } else if (v.embed) {
+          if (!v.wide) frame.classList.add('portrait');
           btn.innerHTML = ICON + '<span>Play video</span>';
           btn.addEventListener('click', function () {
             loadFrame(frame, 'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=true&href=' + encodeURIComponent(v.url));
           });
+        } else {
+          /* Default for Facebook: open the video on Facebook (always works) */
+          btn = document.createElement('a'); btn.className = 'play';
+          btn.href = v.url; btn.target = '_blank'; btn.rel = 'noopener';
+          btn.setAttribute('aria-label', 'Watch on Facebook: ' + (v.title || 'project video'));
+          btn.innerHTML = ICON + '<span>Watch on Facebook</span>';
         }
         frame.appendChild(btn);
       }
 
       card.appendChild(frame);
       if (v.title) { var h = document.createElement('h3'); h.textContent = v.title; card.appendChild(h); }
-      if (v.type === 'facebook') {
+      if (v.type === 'facebook' && v.embed) {
         var a = document.createElement('a'); a.className = 'vlink'; a.href = v.url; a.target = '_blank'; a.rel = 'noopener';
         a.textContent = 'Watch on Facebook'; card.appendChild(a);
       }
       grid.appendChild(card);
     });
-    var cards = grid.children, SHOW = 4;
+    var cards = grid.children, SHOW = 6;
     if (cards.length > SHOW) {
       for (var i = SHOW; i < cards.length; i++) cards[i].classList.add('extra');
       var more = document.createElement('button');
