@@ -501,23 +501,28 @@
                       Add  embed: true  only if you use the full video address and want it to play on this page.
      Leave the list empty and the Videos section stays hidden.        */
   var VIDEOS = [
+    { type: 'facebook', embed: true, t: 50, url: 'https://www.facebook.com/reel/761294726332260/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/1411371940882975/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/1629633098489811/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/1743006573862242/' },
     { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/2416214088827987/' },
     { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/3149644815423909/' },
     { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/885785544491027/' },
     { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/1368427464994891/' },
     { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/1231546302187182/' },
-    { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/761294726332260/' },
     { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/1279031640666039/' },
     { type: 'facebook', embed: true, url: 'https://www.facebook.com/61563141710311/videos/2310957772690706/' },
     { type: 'facebook', embed: true, url: 'https://www.facebook.com/61563141710311/videos/1757640335638333/' },
     { type: 'facebook', embed: true, url: 'https://www.facebook.com/61563141710311/videos/577195291795049/' },
     { type: 'facebook', embed: true, url: 'https://www.facebook.com/61563141710311/videos/1706691156595464/' },
     { type: 'facebook', embed: true, url: 'https://www.facebook.com/61563141710311/videos/668189799497961/' },
-    { type: 'facebook', embed: true, wide: true, url: 'https://www.facebook.com/reel/1947473075815985/' }
+    { type: 'facebook', embed: true, wide: true, url: 'https://www.facebook.com/reel/1947473075815985/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/1207535651727085/' },
+    { type: 'facebook', embed: true, url: 'https://www.facebook.com/reel/1209550038419128/' }
     // Add a title to any clip:  { type: 'facebook', embed: true, url: '...', title: 'Starlink installation, Bishop\'s House' }
     // YouTube:  { type: 'youtube', id: 'VIDEO_ID', title: '...' }
     // Own file:  { type: 'file', src: 'videos/clip.mp4', poster: 'videos/clip.jpg', title: '...' }
-    // Add  wide: true  for a landscape (horizontal) Facebook video.
+    // Add  wide: true  for a landscape (horizontal) Facebook video, or  t: 50  to start it at 50 seconds.
   ];
 
   (function () {
@@ -561,7 +566,7 @@
         if (v.type === 'facebook' && !v.wide) frame.classList.add('portrait');
         var src = v.type === 'youtube'
           ? 'https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&mute=1&rel=0&playsinline=1'
-          : 'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=true&href=' + encodeURIComponent(v.url);
+          : 'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=true' + (v.t ? '&t=' + v.t : '') + '&href=' + encodeURIComponent(v.url);
         var showPoster = function () { frame.innerHTML = ''; frame.appendChild(poster(v, function () { ctl.start(); })); ctl.on = false; };
         ctl.auto = true;
         ctl.start = function () { frame.innerHTML = ''; frame.appendChild(frameEl(src)); ctl.on = true; };
